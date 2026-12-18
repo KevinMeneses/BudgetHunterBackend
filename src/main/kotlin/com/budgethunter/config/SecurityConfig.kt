@@ -45,6 +45,8 @@ class SecurityConfig(
                         // Public pages (static files): the privacy policy and the account deletion page
                         "/privacidad",
                         "/privacidad.html",
+                        "/privacy",
+                        "/privacy.html",
                         "/eliminar-cuenta",
                         "/eliminar-cuenta.html",
                         "/h2-console/**",

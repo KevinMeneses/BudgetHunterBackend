@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Eliminar tu cuenta · BudgetHunter</title>
+<title>Eliminar tu cuenta · Budget Hunter</title>
 <style>
   :root { color-scheme: light dark; --fg: #1f1b13; --muted: #5e5a4f; --bg: #fffbf2; --accent: #6b5d00; --line: #e6e0d0;
           --danger: #a3261b; --ok: #2f6b1f; --field: #ffffff; }
@@ -35,17 +35,17 @@
 </head>
 <body>
 <main>
-<h1>Eliminar tu cuenta de BudgetHunter</h1>
-<p class="meta">BudgetHunter es una app de Kevin Felipe Meneses Palta, responsable del tratamiento de tus datos
+<h1>Eliminar tu cuenta de Budget Hunter</h1>
+<p class="meta">Budget Hunter es una app de Kevin Felipe Meneses Palta, responsable del tratamiento de tus datos
 (ver la <a href="/privacidad">política de privacidad</a>).</p>
 
 <div class="summary">
-  <p>Puedes eliminar tu cuenta de BudgetHunter y sus datos de dos formas: desde la app o desde esta página, sin tener la
+  <p>Puedes eliminar tu cuenta de Budget Hunter y sus datos de dos formas: desde la app o desde esta página, sin tener la
   app instalada. La eliminación es inmediata y <strong>no se puede deshacer</strong>.</p>
 </div>
 
 <h2>Desde la app</h2>
-<p>Abre BudgetHunter, entra a <strong>Ajustes &gt; Eliminar cuenta</strong> y confirma.</p>
+<p>Abre Budget Hunter, entra a <strong>Ajustes &gt; Eliminar cuenta</strong> y confirma.</p>
 
 <h2>Qué se borra y qué se conserva</h2>
 <ul>
@@ -89,7 +89,7 @@ a un identificador aleatorio.</p>
 
   <div id="google-section" hidden>
     <h3>Con Google</h3>
-    <p class="hint">Si entras a BudgetHunter con Google y no tienes contraseña, usa este botón.</p>
+    <p class="hint">Si entras a Budget Hunter con Google y no tienes contraseña, usa este botón.</p>
     <p class="hint" id="google-locked">Marca primero la casilla de arriba.</p>
     <div id="google-button"></div>
     <p class="error" id="google-error" role="alert"></p>
@@ -117,7 +117,7 @@ hábiles.</p>
     INVALID_CREDENTIALS: "Correo o contraseña incorrectos.",
     TOO_MANY_ATTEMPTS: "Demasiados intentos. Espera una hora e inténtalo de nuevo, o escríbenos al correo de abajo.",
     INVALID_GOOGLE_TOKEN: "No pudimos verificar tu cuenta de Google. Inténtalo de nuevo.",
-    NO_ACCOUNT: "No hay ninguna cuenta de BudgetHunter asociada a esa cuenta de Google."
+    NO_ACCOUNT: "No hay ninguna cuenta de Budget Hunter asociada a esa cuenta de Google."
   };
   var GENERIC = "No pudimos eliminar la cuenta. Inténtalo de nuevo más tarde.";
 
@@ -189,7 +189,7 @@ hábiles.</p>
   function onGoogleCredential(response) {
     if (!confirmBox.checked) { googleError.textContent = "Marca la casilla para confirmar."; return; }
     var email = emailOf(response.credential);
-    var question = "¿Eliminar de forma permanente la cuenta de BudgetHunter" + (email ? " de " + email : "") + "?";
+    var question = "¿Eliminar de forma permanente la cuenta de Budget Hunter" + (email ? " de " + email : "") + "?";
     if (!window.confirm(question)) return;
     send("/api/users/delete_with_google", { idToken: response.credential }, googleError);
   }

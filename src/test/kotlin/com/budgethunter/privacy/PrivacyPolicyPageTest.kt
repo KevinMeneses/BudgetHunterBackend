@@ -16,6 +16,7 @@ import java.time.LocalDate
 class PrivacyPolicyPageTest {
 
     private val page: String = Files.readString(Path.of("src/main/resources/static/privacidad.html"))
+    private val english: String = Files.readString(Path.of("src/main/resources/static/privacy.html"))
 
     private val months = listOf(
         "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -44,5 +45,26 @@ class PrivacyPolicyPageTest {
         val shown = Regex("""<span id="policy-version">([^<]*)</span>""").find(page)
         assertNotNull(shown, "the page does not show its version (<span id=\"policy-version\">)")
         assertEquals(PRIVACY_POLICY_VERSION, shown!!.groupValues[1])
+    }
+
+    @Test
+    fun `the English translation is of the same version`() {
+        // A translation left behind would tell English readers about a policy that is no longer the one in force
+        val shown = Regex("""<span id="policy-version">([^<]*)</span>""").find(english)
+        assertNotNull(shown, "the English page does not show its version (<span id=\"policy-version\">)")
+        assertEquals(PRIVACY_POLICY_VERSION, shown!!.groupValues[1])
+
+        val match = Regex("""Last updated: (\p{L}+) (\d{1,2}), (\d{4})""").find(english)
+        assertNotNull(match, "the English page has no 'Last updated: <Month> <day>, <year>'")
+        val (month, day, year) = match!!.destructured
+        val monthNumber = java.time.Month.entries.indexOfFirst { it.name.equals(month, ignoreCase = true) } + 1
+        assertTrue(monthNumber > 0, "unknown month '$month'")
+        assertEquals(LocalDate.parse(PRIVACY_POLICY_VERSION), LocalDate.of(year.toInt(), monthNumber, day.toInt()))
+    }
+
+    @Test
+    fun `each page links to the other`() {
+        assertTrue(page.contains("href=\"/privacy\""), "the Spanish page does not link to the English one")
+        assertTrue(english.contains("href=\"/privacidad\""), "the English page does not link to the Spanish one")
     }
 }

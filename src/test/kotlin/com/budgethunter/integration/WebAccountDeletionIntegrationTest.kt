@@ -112,7 +112,7 @@ class WebAccountDeletionIntegrationTest {
         mockMvc.perform(get("/eliminar-cuenta")).andExpect(status().isOk)
         val page = mockMvc.perform(get("/eliminar-cuenta.html")).andExpect(status().isOk)
             .andReturn().response.contentAsByteArray.toString(Charsets.UTF_8)
-        assertThat(page, containsString("BudgetHunter"))
+        assertThat(page, containsString("Budget Hunter"))
         assertThat(page, containsString("Ajustes &gt; Eliminar cuenta"))
         assertThat(page, containsString("https://play.google.com/store/account/subscriptions"))
 

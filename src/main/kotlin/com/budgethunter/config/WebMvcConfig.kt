@@ -43,6 +43,8 @@ class WebMvcConfig(
      */
     override fun addViewControllers(registry: ViewControllerRegistry) {
         registry.addViewController("/privacidad").setViewName("forward:/privacidad.html")
+        // Its English translation, linked from the Spanish page; the Spanish one is the policy accepted in the app
+        registry.addViewController("/privacy").setViewName("forward:/privacy.html")
         registry.addViewController("/eliminar-cuenta").setViewName("forward:/eliminar-cuenta.html")
     }
 
