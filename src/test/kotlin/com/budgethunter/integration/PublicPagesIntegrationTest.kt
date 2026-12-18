@@ -30,6 +30,19 @@ class PublicPagesIntegrationTest {
             .andReturn().response.contentAsByteArray.toString(Charsets.UTF_8)
         // The file declares its charset itself (<meta charset="utf-8">), which is what browsers go by
         assertThat(page, containsString("<meta charset=\"utf-8\">"))
-        assertThat(page, containsString("Política de privacidad de BudgetHunter"))
+        assertThat(page, containsString("Política de privacidad de Budget Hunter"))
+    }
+
+    @Test
+    fun `the English privacy policy is public`() {
+        mockMvc.perform(get("/privacy"))
+            .andExpect(status().isOk)
+            .andExpect(forwardedUrl("/privacy.html"))
+        val page = mockMvc.perform(get("/privacy.html"))
+            .andExpect(status().isOk)
+            .andExpect(content().contentTypeCompatibleWith("text/html"))
+            .andReturn().response.contentAsByteArray.toString(Charsets.UTF_8)
+        assertThat(page, containsString("<meta charset=\"utf-8\">"))
+        assertThat(page, containsString("Budget Hunter privacy policy"))
     }
 }

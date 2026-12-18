@@ -239,6 +239,11 @@ at `/privacidad` (`WebMvcConfig.addViewControllers`, public in `SecurityConfig`)
 link to it, so keep the URL. It describes what the app and this server really do with personal data: update it
 when that changes (a new provider, a new field sent to the AI, a longer log retention, ...).
 
+`static/privacy.html`, at `/privacy`, is its English translation, for the English Play listing; each page links to
+the other. The Spanish one is the policy accepted in the app and the one that governs (the English page says so):
+any change to the policy goes into both. `PrivacyPolicyPageTest` checks that the translation shows the same version
+and date ("Last updated: <Month> <day>, <year>").
+
 **Its version** is the date of its "Última actualización", `YYYY-MM-DD`, kept once in code:
 `privacy/PrivacyPolicy.kt` (`PRIVACY_POLICY_VERSION`). The page shows it too (`<span id="policy-version">`), and
 `PrivacyPolicyPageTest` fails unless the page's date, the version it shows and the constant agree. Changing the
@@ -247,7 +252,7 @@ policy = change all three together; every account is then asked to accept again 
 `static/eliminar-cuenta.html`, at `/eliminar-cuenta`, is where Google Play sends people to delete their account
 without the app (see "Account deletion"). It must say what deletion does exactly as `AccountDeletionService` does
 it, and that it does not cancel a store subscription: keep the page, the privacy policy and the service in step.
-Both pages are self-contained (inline CSS and JS) and use the contact address of the privacy policy.
+The pages are self-contained (inline CSS and JS) and use the contact address of the privacy policy.
 
 ## Privacy policy acceptance
 
