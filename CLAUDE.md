@@ -244,7 +244,15 @@ the other. The Spanish one is the policy accepted in the app and the one that go
 any change to the policy goes into both. `PrivacyPolicyPageTest` checks that the translation shows the same version
 and date ("Last updated: <Month> <day>, <year>").
 
-**Its version** is the date of its "Última actualización", `YYYY-MM-DD`, kept once in code:
+**Google Play's Data safety form** (filled in Play Console, outside the repos) must match it. It declares no data
+"shared" because Google (Gemini) and RevenueCat are service providers acting on our behalf, which Play does not count
+as sharing: that rests on section 4 ("Con quién los compartimos", "Who we share it with" in `/privacy`), which lists
+only such providers. A new provider, a provider that uses the data for its own purposes, a new data type or a change
+in retention changes the form too, and usually the policy with its version (`PRIVACY_POLICY_VERSION`, see below).
+What was declared is recorded in the app repository, `KevinMeneses/BudgetHunter`, `docs/plans/monetization.md`
+("Before release").
+
+**The policy's version** is the date of its "Última actualización", `YYYY-MM-DD`, kept once in code:
 `privacy/PrivacyPolicy.kt` (`PRIVACY_POLICY_VERSION`). The page shows it too (`<span id="policy-version">`), and
 `PrivacyPolicyPageTest` fails unless the page's date, the version it shows and the constant agree. Changing the
 policy = change all three together; every account is then asked to accept again (see below).
