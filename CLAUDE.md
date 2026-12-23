@@ -252,7 +252,7 @@ in retention changes the form too, and usually the policy with its version (`PRI
 What was declared is recorded in the app repository, `KevinMeneses/BudgetHunter`, `docs/plans/monetization.md`
 ("Before release").
 
-**Its version** is the date of its "Última actualización", `YYYY-MM-DD`, kept once in code:
+**The policy's version** is the date of its "Última actualización", `YYYY-MM-DD`, kept once in code:
 `privacy/PrivacyPolicy.kt` (`PRIVACY_POLICY_VERSION`). The page shows it too (`<span id="policy-version">`), and
 `PrivacyPolicyPageTest` fails unless the page's date, the version it shows and the constant agree. Changing the
 policy = change all three together; every account is then asked to accept again (see below).
