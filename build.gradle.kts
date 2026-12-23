@@ -27,8 +27,11 @@ extra["netty.version"] = "4.1.138.Final"
 
 // Boot 3.5.16 pins tomcat 10.1.55, affected by three critical advisories fixed in 10.1.58:
 // GHSA-9xv2-5v5q-p794 (DIGEST auth capture-replay), GHSA-gcx9-497g-6cp6 (improper access
-// control) and GHSA-h3x4-894j-xpx5 (FORM auth incorrect authorization).
-extra["tomcat.version"] = "10.1.60"
+// control) and GHSA-h3x4-894j-xpx5 (FORM auth incorrect authorization). 10.1.60 then picked up
+// the critical CVE-2026-133325 (cluster TLS-PSK on TLS 1.3 does not validate peers) and the
+// important issues of 10.1.61-10.1.63; all fixed in 10.1.63 (Dec 9 2026). Boot 3.5.16 was the
+// last open-source 3.5.x, so this override is now the only way Tomcat fixes reach this line.
+extra["tomcat.version"] = "10.1.63"
 
 // Boot 3.5.16 pins the PostgreSQL driver at 42.7.11, affected by GHSA-j92g-9f8w-j867: a server
 // offering unsupported certificate algorithms silently downgrades channel-binding auth instead
@@ -67,6 +70,16 @@ dependencies {
 
     // Google ID token verification (Sign in with Google)
     implementation("com.google.api-client:google-api-client:2.9.1")
+
+    constraints {
+        // Guava only arrives through google-api-client and friends, which settle on
+        // 33.4.8-android: affected by CVE-2026-102554 (deserialization OOM, fixed in 33.7.2) and
+        // CVE-2026-118042 (quadratic HashBiMap/LinkedHashMultimap, fixed in 33.8.0). The -jre
+        // flavour is the one meant for a server JVM.
+        implementation("com.google.guava:guava:33.8.0-jre") {
+            because("CVE-2026-102554, CVE-2026-118042")
+        }
+    }
 
     // JWT
     implementation("io.jsonwebtoken:jjwt-api:0.13.0")
