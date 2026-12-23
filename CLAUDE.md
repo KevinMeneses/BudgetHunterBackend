@@ -239,6 +239,12 @@ at `/privacidad` (`WebMvcConfig.addViewControllers`, public in `SecurityConfig`)
 link to it, so keep the URL. It describes what the app and this server really do with personal data: update it
 when that changes (a new provider, a new field sent to the AI, a longer log retention, ...).
 
+**Google Play's Data safety form** (filled in Play Console, outside the repos) must match it. It declares no data
+"shared" because Google (Gemini) and RevenueCat are service providers acting on our behalf, which Play does not count
+as sharing: that rests on section 4 ("Con quién los compartimos"), which lists only such providers. A new provider,
+a provider that uses the data for its own purposes, a new data type or a change in retention changes the form too;
+the app's `docs/plans/monetization.md` ("Before release") records what was declared.
+
 `static/privacy.html`, at `/privacy`, is its English translation, for the English Play listing; each page links to
 the other. The Spanish one is the policy accepted in the app and the one that governs (the English page says so):
 any change to the policy goes into both. `PrivacyPolicyPageTest` checks that the translation shows the same version
