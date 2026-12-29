@@ -52,8 +52,8 @@ updates:
       #   - `Smart cast to 'Long' is impossible` in BudgetService becomes an error, because the
       #     JPA plugin makes entities open and Budget.id is a nullable Long
       #   - Kover 0.8.3 reaches for a `compileKotlinTask` property the new plugin no longer has
-      #   - ktlint's engine 1.3.1 cannot read the 2.4 compiler ('KtTokens ... HEADER_KEYWORD'),
-      #     so it has to move too, bringing whatever its newer rules decide about this code
+      #   - ktlint's engine fails to start once the dependency-management plugin hands it the
+      #     project's Kotlin compiler; build.gradle.kts now pins ktlint's own (see the detekt pin)
       # Patches (2.0.21 and such) still come through, which is what a detekt pin bump needs.
       - dependency-name: "jvm"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
@@ -63,11 +63,8 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "org.jetbrains.kotlin*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      # springdoc 3.x follows Spring Boot 4, so it is unreachable until that migration happens:
-      # its starter depends on spring-boot-validation and spring-boot-jackson, modules that only
-      # exist in Boot 4, and it ships Kotlin 2.3 metadata this project cannot read - "The binary
-      # version of its metadata is 2.3.0, expected version is 2.0.0" is how PR #18 failed.
-      # 2.8.17 is the head of the 2.x line, so holding majors back costs no updates at all.
+      # springdoc majors follow Spring Boot majors (2.x was Boot 3, 3.x is Boot 4), so a springdoc
+      # major waits for the Boot major it was built for.
       - dependency-name: "org.springdoc*"
         update-types: ["version-update:semver-major"]
 

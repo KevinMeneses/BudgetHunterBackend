@@ -33,7 +33,8 @@ class WebAccountDeletionService(
     private val logger = LoggerFactory.getLogger(WebAccountDeletionService::class.java)
 
     /** Compared against when there is no hash to compare, so an unknown email takes as long as a known one. */
-    private val dummyHash: String by lazy { passwordEncoder.encode("budgethunter-no-account") }
+    // Security 7 declares encode() as returning String? (JSpecify); BCrypt never returns null for a non-null input.
+    private val dummyHash: String by lazy { checkNotNull(passwordEncoder.encode("budgethunter-no-account")) }
 
     fun deleteWithCredentials(email: String, password: String, clientIp: String): WebAccountDeletionResponse {
         attemptLimiter.checkIp(clientIp)

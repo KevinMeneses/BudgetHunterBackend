@@ -2,7 +2,6 @@ package com.budgethunter.receipts
 
 import com.budgethunter.repository.AiUsageRepository
 import com.budgethunter.repository.UserRepository
-import com.fasterxml.jackson.databind.ObjectMapper
 import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -11,6 +10,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient
+import tools.jackson.databind.ObjectMapper
 import java.net.http.HttpClient
 import java.time.Duration
 

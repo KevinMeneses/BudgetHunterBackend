@@ -21,9 +21,14 @@ interface UserInsertRepository {
     fun insert(user: User): User
 }
 
-class UserInsertRepositoryImpl(
-    @PersistenceContext private val entityManager: EntityManager
-) : UserInsertRepository {
+class UserInsertRepositoryImpl : UserInsertRepository {
+    // Field injection, which Spring's persistence annotation processing always serves. Taking the
+    // EntityManager in the constructor relied on a bean Spring Data registers for it, and under
+    // Boot 4 that bean is not there yet when Tomcat starts and builds the JWT filter (RANDOM_PORT
+    // tests failed to start with "No qualifying bean of type EntityManager").
+    @PersistenceContext
+    private lateinit var entityManager: EntityManager
+
     override fun insert(user: User): User {
         entityManager.persist(user)
         entityManager.flush()

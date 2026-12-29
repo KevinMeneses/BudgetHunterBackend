@@ -1,7 +1,6 @@
 package com.budgethunter.receipts
 
 import com.budgethunter.model.EntryCategory
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,6 +23,7 @@ import org.springframework.test.web.client.response.MockRestResponseCreators.wit
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
+import tools.jackson.databind.ObjectMapper
 import java.io.IOException
 import java.math.BigDecimal
 import java.net.SocketTimeoutException

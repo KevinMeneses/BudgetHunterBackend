@@ -1,9 +1,9 @@
 package com.budgethunter.billing
 
-import com.fasterxml.jackson.databind.JsonNode
 import org.springframework.http.HttpHeaders
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
+import tools.jackson.databind.JsonNode
 import java.time.Instant
 import java.time.format.DateTimeParseException
 
@@ -50,9 +50,9 @@ class RevenueCatClient(
 
     private fun dateIn(node: JsonNode, field: String): Instant? {
         val value = node.path(field)
-        if (!value.isTextual) return null
+        if (!value.isString) return null
         return try {
-            Instant.parse(value.asText())
+            Instant.parse(value.asString())
         } catch (e: DateTimeParseException) {
             throw BillingUnavailableException("RevenueCat sent an unreadable $field", e)
         }

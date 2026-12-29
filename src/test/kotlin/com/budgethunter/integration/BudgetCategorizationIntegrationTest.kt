@@ -6,15 +6,13 @@ import com.budgethunter.dto.SignInRequest
 import com.budgethunter.dto.SignInResponse
 import com.budgethunter.dto.SignUpRequest
 import com.budgethunter.repository.UserRepository
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import io.micrometer.core.instrument.MeterRegistry
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActions
@@ -24,6 +22,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -116,10 +116,10 @@ class BudgetCategorizationIntegrationTest {
             .andExpect(jsonPath("$.pending").value(1))
 
         val after = entries()
-        assertEquals("LEISURE", after.getValue(netflix)["category"].asText())
-        assertEquals("HEALTH", after.getValue(pharmacy)["category"].asText())
-        assertEquals("UNCATEGORIZED", after.getValue(unknown)["category"].asText())
-        assertEquals("Food", after.getValue(chosen)["category"].asText())
+        assertEquals("LEISURE", after.getValue(netflix)["category"].asString())
+        assertEquals("HEALTH", after.getValue(pharmacy)["category"].asString())
+        assertEquals("UNCATEGORIZED", after.getValue(unknown)["category"].asString())
+        assertEquals("Food", after.getValue(chosen)["category"].asString())
         // Compared by value: JSON drops the trailing zero of 5.00.
         assertEquals(0, BigDecimal("5.00").compareTo(after.getValue(netflix)["amount"].decimalValue()))
     }
@@ -167,7 +167,7 @@ class BudgetCategorizationIntegrationTest {
 
         categorize(ownerToken).andExpect(jsonPath("$.categorized").value(0))
 
-        assertEquals("Health", entries().getValue(entryId)["category"].asText())
+        assertEquals("Health", entries().getValue(entryId)["category"].asString())
     }
 
     @Test
@@ -180,7 +180,7 @@ class BudgetCategorizationIntegrationTest {
             categorize(ownerToken).andExpect(status().isForbidden)
         }
 
-        assertEquals("UNCATEGORIZED", entries().getValue(entryId)["category"].asText())
+        assertEquals("UNCATEGORIZED", entries().getValue(entryId)["category"].asString())
     }
 
     @Test
@@ -194,8 +194,8 @@ class BudgetCategorizationIntegrationTest {
 
         categorize(ownerToken).andExpect(status().isOk).andExpect(jsonPath("$.categorized").value(1))
         val after = entries()
-        assertEquals("LEISURE", after.getValue(netflix)["category"].asText())
-        assertEquals("Food", after.getValue(chosen)["category"].asText())
+        assertEquals("LEISURE", after.getValue(netflix)["category"].asString())
+        assertEquals("Food", after.getValue(chosen)["category"].asString())
     }
 
     @Test
@@ -247,7 +247,7 @@ class BudgetCategorizationIntegrationTest {
         categorize(ownerToken).andExpect(jsonPath("$.categorized").value(1))
 
         val after = entries()
-        assertEquals("LEISURE", after.getValue(ownersEntry)["category"].asText())
-        assertEquals("UNCATEGORIZED", after.getValue(partnersEntry)["category"].asText())
+        assertEquals("LEISURE", after.getValue(ownersEntry)["category"].asString())
+        assertEquals("UNCATEGORIZED", after.getValue(partnersEntry)["category"].asString())
     }
 }

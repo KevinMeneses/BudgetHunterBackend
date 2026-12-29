@@ -1,10 +1,10 @@
 package com.budgethunter.categorization
 
 import com.budgethunter.model.EntryCategory
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.slf4j.LoggerFactory
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 
 /**
  * Turns a Gemini `generateContent` reply into answers for a batch, trusting nothing in it.
@@ -24,7 +24,7 @@ internal class GeminiReplyParser(
     /** The valid answers keyed by the text they are for. When an item is answered twice, the first wins. */
     fun parse(body: String, batch: List<String>): Map<String, String> = try {
         readItems(body)?.mapNotNull { answerOf(it, batch) }?.distinctBy { it.first }?.toMap().orEmpty()
-    } catch (_: JsonProcessingException) {
+    } catch (_: JacksonException) {
         metrics.provider(CategorizationMetrics.Provider.INVALID_REPLY)
         log.warn("Gemini reply was not valid JSON; not classifying this batch")
         emptyMap()
@@ -33,12 +33,12 @@ internal class GeminiReplyParser(
     private fun readItems(body: String): JsonNode? {
         val text = objectMapper.readTree(body)
             .path("candidates").path(0).path("content").path("parts").path(0).path("text")
-        return if (text.isTextual) objectMapper.readTree(text.asText()).takeIf { it.isArray } else null
+        return if (text.isString) objectMapper.readTree(text.asString()).takeIf { it.isArray } else null
     }
 
     private fun answerOf(item: JsonNode, batch: List<String>): Pair<String, String>? {
         val id = item.path("id").takeIf { it.isIntegralNumber }?.asInt()
-        val category = item.path("category").takeIf { it.isTextual }?.asText()
+        val category = item.path("category").takeIf { it.isString }?.asString()
         val valid = id != null && id in batch.indices && category != null && EntryCategory.isKnown(category)
         return if (valid) batch[id!!] to category!! else null
     }

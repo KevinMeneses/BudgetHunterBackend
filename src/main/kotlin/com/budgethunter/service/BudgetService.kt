@@ -528,8 +528,9 @@ class BudgetService(
     private fun budgetNotFound(budgetId: Long) = ResourceNotFoundException("Budget not found with id: $budgetId")
 
     private fun broadcastBudgetEntryEvent(budgetEntry: BudgetEntry, user: User, action: BudgetEntryAction) {
+        val budgetId = budgetEntry.budget.id!!
         val event = BudgetEntryEvent(
-            budgetId = budgetEntry.budget.id!!,
+            budgetId = budgetId,
             entryId = budgetEntry.id!!,
             action = action,
             userInfo = UserEventInfo(
@@ -538,10 +539,10 @@ class BudgetService(
             )
         )
 
-        reactiveSseService.broadcastEvent(budgetEntry.budget.id, event)
+        reactiveSseService.broadcastEvent(budgetId, event)
     }
 
-    private fun <T, R> Page<T>.toPageResponse(transform: (T) -> R): PageResponse<R> {
+    private fun <T : Any, R> Page<T>.toPageResponse(transform: (T) -> R): PageResponse<R> {
         return PageResponse(
             content = this.content.map(transform),
             page = this.number,

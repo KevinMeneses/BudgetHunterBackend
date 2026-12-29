@@ -1,9 +1,9 @@
 package com.budgethunter.receipts
 
 import com.budgethunter.model.EntryCategory
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
@@ -18,13 +18,13 @@ internal class ReceiptReplyParser(private val objectMapper: ObjectMapper) {
     fun parse(body: String, today: LocalDate): ReceiptReading {
         val root = readJson(body)
         val candidate = root?.path("candidates")?.path(0)
-        val text = candidate?.path("content")?.path("parts")?.firstOrNull { it.path("text").isTextual }
-            ?.path("text")?.asText()
+        val text = candidate?.path("content")?.path("parts")?.firstOrNull { it.path("text").isString }
+            ?.path("text")?.asString()
         return when {
             root == null -> INVALID
             root.path("promptFeedback").hasNonNull("blockReason") -> BLOCKED
             text != null -> parseExtraction(text, today)
-            candidate?.path("finishReason")?.asText() in BLOCKED_FINISH_REASONS -> BLOCKED
+            candidate?.path("finishReason")?.asString() in BLOCKED_FINISH_REASONS -> BLOCKED
             else -> INVALID
         }
     }
@@ -44,9 +44,9 @@ internal class ReceiptReplyParser(private val objectMapper: ObjectMapper) {
 
     private fun toReading(extraction: JsonNode, today: LocalDate): ReceiptReading {
         val amount = extraction.path("amount").toPositiveAmount()
-        val description = extraction.path("description").asText("").trim().take(MAX_DESCRIPTION_LENGTH)
+        val description = extraction.path("description").asString("").trim().take(MAX_DESCRIPTION_LENGTH)
             .ifEmpty { null }
-        val category = extraction.path("category").asText("").trim().uppercase()
+        val category = extraction.path("category").asString("").trim().uppercase()
             .takeIf { it in EntryCategory.ALL } ?: EntryCategory.OTHER
         return if (amount == null && description == null) {
             INVALID
@@ -60,7 +60,7 @@ internal class ReceiptReplyParser(private val objectMapper: ObjectMapper) {
             // A number too big for a double arrives as Infinity, which decimalValue() cannot convert (it throws)
             isFloatingPointNumber && !doubleValue().isFinite() -> null
             isNumber -> decimalValue()
-            isTextual -> asText().trim().toBigDecimalOrNull()
+            isString -> asText().trim().toBigDecimalOrNull()
             else -> null
         }
         // The magnitude check comes first: plain() pads a value like 1E+999999999 out to a billion digits.
@@ -86,7 +86,7 @@ internal class ReceiptReplyParser(private val objectMapper: ObjectMapper) {
 
     private fun readJson(text: String): JsonNode? = try {
         objectMapper.readTree(text)
-    } catch (_: JsonProcessingException) {
+    } catch (_: JacksonException) {
         null
     }
 

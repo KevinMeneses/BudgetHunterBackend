@@ -2,11 +2,11 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    id("org.springframework.boot") version "3.5.16"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
-    kotlin("jvm") version "2.0.21"
-    kotlin("plugin.spring") version "2.0.21"
-    kotlin("plugin.jpa") version "2.0.21"
+    kotlin("jvm") version "2.4.21"
+    kotlin("plugin.spring") version "2.4.21"
+    kotlin("plugin.jpa") version "2.4.21"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     id("io.gitlab.arturbosch.detekt") version "1.23.8"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
@@ -19,26 +19,6 @@ java {
     sourceCompatibility = JavaVersion.VERSION_17
 }
 
-// Boot 3.5.16 pins netty 4.1.135.Final, which is affected by GHSA-c4c3-7fpv-j4q5 (SNI routing
-// bypass via a fragmented TLS ClientHello, fixed in 4.1.137.Final). Netty arrives through
-// reactor-netty and terminates no TLS here - the app serves plain HTTP on Tomcat behind Nginx -
-// but this is a patch-line bump, far cheaper than carrying an exception in the dependency review.
-extra["netty.version"] = "4.1.138.Final"
-
-// Boot 3.5.16 pins tomcat 10.1.55, affected by three critical advisories fixed in 10.1.58:
-// GHSA-9xv2-5v5q-p794 (DIGEST auth capture-replay), GHSA-gcx9-497g-6cp6 (improper access
-// control) and GHSA-h3x4-894j-xpx5 (FORM auth incorrect authorization). 10.1.60 then picked up
-// the critical CVE-2026-133325 (cluster TLS-PSK on TLS 1.3 does not validate peers) and the
-// important issues of 10.1.61-10.1.63; all fixed in 10.1.63 (Dec 9 2026). Boot 3.5.16 was the
-// last open-source 3.5.x, so this override is now the only way Tomcat fixes reach this line.
-extra["tomcat.version"] = "10.1.63"
-
-// Boot 3.5.16 pins the PostgreSQL driver at 42.7.11, affected by GHSA-j92g-9f8w-j867: a server
-// offering unsupported certificate algorithms silently downgrades channel-binding auth instead
-// of failing. Fixed in 42.7.12. Production talks to PostgreSQL over SCRAM, so this is the one
-// override here that touches a path the app actually uses.
-extra["postgresql.version"] = "42.7.13"
-
 repositories {
     mavenCentral()
 }
@@ -48,22 +28,24 @@ dependencies {
     implementation("org.apache.commons:commons-lang3:3.22.0")
 
     // Spring Boot Starters
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-webflux") // For Flux SSE support
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-actuator") // Health checks & monitoring
+    // RestClient.Builder for Gemini and RevenueCat: its auto-configuration lives in a module of its own since Boot 4
+    implementation("org.springframework.boot:spring-boot-starter-restclient")
 
     // Kotlin
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
+    implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor") // Coroutines ↔ Reactor bridge
 
     // OpenAPI/Swagger Documentation
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.10.1")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
 
     // Rate Limiting (Token Bucket algorithm)
     implementation("com.bucket4j:bucket4j-core:8.10.1")
@@ -93,11 +75,15 @@ dependencies {
     // Schema migrations, applied by the app itself on startup under the production profile.
     // flyway-database-postgresql is not optional: since Flyway 10 the Postgres support lives
     // outside flyway-core, and Flyway refuses to run against Postgres without it.
-    implementation("org.flywaydb:flyway-core")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
 
     // Testing
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-restclient-test")
+    testImplementation("org.springframework.boot:spring-boot-resttestclient") // TestRestTemplate
     testImplementation("org.springframework.security:spring-security-test")
     testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("org.springframework.boot:spring-boot-starter-webflux") // For WebTestClient
@@ -140,6 +126,17 @@ detekt {
 configurations.matching { it.name == "detekt" }.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.jetbrains.kotlin") useVersion("2.0.21")
+    }
+}
+
+// ktlint has the same problem: its engine embeds the Kotlin compiler it was built with (1.3.1:
+// 1.9.24), and run against the 2.4 the dependency-management plugin forces on it, it fails to
+// start with "Extensions storage is not registered". That, not the engine's age, is what broke
+// ktlint on the Kotlin 2.4 bump; pinning keeps the engine and its rules as they were. Move this
+// with `ktlint { version }` above.
+configurations.matching { it.name.startsWith("ktlint") }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin") useVersion("1.9.24")
     }
 }
 

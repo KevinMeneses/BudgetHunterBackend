@@ -4,14 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-BudgetHunter Backend is a collaborative budget tracking application API built with Kotlin, Spring Boot 3.3.4, and JPA. The project enables users to create budgets, manage budget entries, and collaborate with other users on shared budgets.
+BudgetHunter Backend is a collaborative budget tracking application API built with Kotlin, Spring Boot 4.2, and JPA. The project enables users to create budgets, manage budget entries, and collaborate with other users on shared budgets.
 
 ## Tech Stack
 
-- **Language**: Kotlin 2.0.20 (JVM target 17)
-- **Framework**: Spring Boot 3.3.4 with Spring Security, Spring Data JPA, Spring Validation
+- **Language**: Kotlin 2.4.21 (JVM target 17)
+- **Framework**: Spring Boot 4.2.1 (Spring Framework 7, Spring Security 7, Hibernate 7) with Spring Data JPA, Spring Validation
+- **JSON**: Jackson 3 (`tools.jackson.*`; the annotations stay in `com.fasterxml.jackson.annotation`). jjwt-jackson still brings its own Jackson 2 for JWT parsing only
 - **Database**: H2 (development), PostgreSQL (production)
-- **Testing**: JUnit 5, MockK 1.13.12, Spring Security Test
+- **Testing**: JUnit 6, MockK 1.14, Spring Security Test (Boot 4 test slices live in their own modules: `spring-boot-starter-webmvc-test`, `-security-test`, `-restclient-test`, `spring-boot-resttestclient`)
 - **Build Tool**: Gradle with Kotlin DSL
 
 ## Build Commands

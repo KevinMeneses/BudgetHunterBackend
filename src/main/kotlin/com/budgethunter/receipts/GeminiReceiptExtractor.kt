@@ -2,13 +2,13 @@ package com.budgethunter.receipts
 
 import com.budgethunter.categorization.CategoryGuide
 import com.budgethunter.model.EntryCategory
-import com.fasterxml.jackson.databind.ObjectMapper
 import io.github.bucket4j.Bucket
 import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
 import org.springframework.web.client.ResourceAccessException
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientResponseException
+import tools.jackson.databind.ObjectMapper
 import java.net.SocketTimeoutException
 import java.net.http.HttpTimeoutException
 import java.time.Duration
@@ -218,8 +218,8 @@ class GeminiReceiptExtractor(
         } catch (_: Exception) {
             null
         }
-        val status = error?.path("status")?.asText().orEmpty()
-        val message = error?.path("message")?.asText().orEmpty()
+        val status = error?.path("status")?.asString().orEmpty()
+        val message = error?.path("message")?.asString().orEmpty()
         return "$status $message".trim().ifEmpty { "(no error details)" }.forLog()
     }
 
