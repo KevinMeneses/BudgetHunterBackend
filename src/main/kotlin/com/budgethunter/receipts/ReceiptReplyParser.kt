@@ -60,7 +60,7 @@ internal class ReceiptReplyParser(private val objectMapper: ObjectMapper) {
             // A number too big for a double arrives as Infinity, which decimalValue() cannot convert (it throws)
             isFloatingPointNumber && !doubleValue().isFinite() -> null
             isNumber -> decimalValue()
-            isString -> asText().trim().toBigDecimalOrNull()
+            isString -> asString().trim().toBigDecimalOrNull()
             else -> null
         }
         // The magnitude check comes first: plain() pads a value like 1E+999999999 out to a billion digits.
@@ -76,7 +76,7 @@ internal class ReceiptReplyParser(private val objectMapper: ObjectMapper) {
         return if (stripped.scale() < 0) stripped.setScale(0) else stripped
     }
 
-    private fun JsonNode.toDate(): LocalDate? = asText("").trim().takeIf { ISO_DATE.matches(it) }?.let {
+    private fun JsonNode.toDate(): LocalDate? = asString("").trim().takeIf { ISO_DATE.matches(it) }?.let {
         try {
             LocalDate.parse(it)
         } catch (_: DateTimeParseException) {
