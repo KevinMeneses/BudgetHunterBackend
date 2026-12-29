@@ -5,9 +5,9 @@ import com.budgethunter.model.Plan
 import com.budgethunter.model.User
 import com.budgethunter.repository.UserRepository
 import com.budgethunter.util.PerAccountRateLimiter
-import com.fasterxml.jackson.databind.JsonNode
 import org.slf4j.LoggerFactory
 import org.springframework.security.authentication.BadCredentialsException
+import tools.jackson.databind.JsonNode
 import java.time.Clock
 
 /**
@@ -50,10 +50,10 @@ class BillingService(
         // If RevenueCat fails for one account the event answers 503 and RevenueCat retries it. The accounts
         // refreshed before the failure stay written; refreshing them again on the retry is harmless.
         val event = body.path("event")
-        val type = event.path("type").asText("")
+        val type = event.path("type").asString("")
         val users = userRepository.findByBillingIdIn(appUserIdsIn(event))
         users.forEach(::refresh)
-        log.info("RevenueCat webhook {} ({}): {} account(s) refreshed", type, event.path("id").asText(""), users.size)
+        log.info("RevenueCat webhook {} ({}): {} account(s) refreshed", type, event.path("id").asString(""), users.size)
         return users.size
     }
 
@@ -86,7 +86,7 @@ class BillingService(
         return ids.take(MAX_IDS_PER_EVENT).toSet()
     }
 
-    private fun textIn(node: JsonNode): String? = node.takeIf { it.isTextual }?.asText()?.takeIf { it.isNotBlank() }
+    private fun textIn(node: JsonNode): String? = node.takeIf { it.isString }?.asString()?.takeIf { it.isNotBlank() }
 
     private companion object {
         val ID_FIELDS = listOf("app_user_id", "original_app_user_id")

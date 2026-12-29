@@ -2,9 +2,6 @@ package com.budgethunter.controller
 
 import com.budgethunter.billing.BillingService
 import com.budgethunter.billing.WebhookAuthorization
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.HttpHeaders
@@ -15,6 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 
 /** RevenueCat's webhook. Public (no JWT): it is authenticated by the shared secret in `Authorization`. */
 @RestController
@@ -48,7 +48,7 @@ class RevenueCatWebhookController(
 
     private fun parsed(body: String): JsonNode? = try {
         objectMapper.readTree(body)
-    } catch (_: JsonProcessingException) {
+    } catch (_: JacksonException) {
         null
     }
 }

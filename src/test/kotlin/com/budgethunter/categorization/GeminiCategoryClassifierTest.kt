@@ -1,7 +1,6 @@
 package com.budgethunter.categorization
 
 import com.budgethunter.model.EntryCategory
-import com.fasterxml.jackson.databind.ObjectMapper
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
@@ -25,6 +24,7 @@ import org.springframework.test.web.client.match.MockRestRequestMatchers.request
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
+import tools.jackson.databind.ObjectMapper
 import java.io.IOException
 import java.time.Clock
 import java.time.Duration

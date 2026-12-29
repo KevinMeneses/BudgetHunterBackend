@@ -1,13 +1,13 @@
 package com.budgethunter.categorization
 
 import com.budgethunter.model.EntryCategory
-import com.fasterxml.jackson.databind.ObjectMapper
 import io.github.bucket4j.Bucket
 import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
 import org.springframework.web.client.ResourceAccessException
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientResponseException
+import tools.jackson.databind.ObjectMapper
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
